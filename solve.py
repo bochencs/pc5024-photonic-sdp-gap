@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import gcd, lcm
 from pathlib import Path
+import argparse
 import json
 
 import cvxpy as cp
@@ -284,10 +285,19 @@ def build_certificate(
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Generate a Gaussian-integer Bernstein certificate for PC-5024.")
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=Path(__file__).resolve().parent / "generated" / "certificate.json",
+        help="Output JSON path (default: generated/certificate.json).",
+    )
+    args = parser.parse_args()
+
     cert = build_certificate()
-    out_dir = Path(__file__).resolve().parent / "submission"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / "certificate.json"
+    out_path = args.output
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(cert, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {out_path} ({out_path.stat().st_size} bytes)")
 
